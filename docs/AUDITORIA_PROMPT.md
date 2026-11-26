@@ -95,7 +95,7 @@ Auditoria de 26/11/2026 sobre a versão local 1.1.0. “Parcial” significa que
 | 58. Conteúdo e localização | Parcial | Português brasileiro e conteúdo original; localização e conteúdo de todas as regiões faltam. |
 | 59. Não aceitação | Pendente | Como há lacunas funcionais e testes pendentes, critérios de não aceitação ainda se aplicam. |
 | 60. Declaração de conclusão | Pendente | Não há declaração de conclusão; o jogo continua incompleto. |
-| 61. GitHub, workflow e ZIP | Parcial | Repositório vazio existe e workflow está pronto; integração recusou escrita (403), envio, Actions e ZIP atualizado pendentes. |
+| 61. GitHub, workflow e ZIP | Parcial | Repositório vazio existe e workflow e ZIP local estão prontos; integração recusou escrita (403), então envio e Actions hospedado estão pendentes. |
 
 ## Próximas verificações necessárias
 
@@ -104,3 +104,4 @@ Auditoria de 26/11/2026 sobre a versão local 1.1.0. “Parcial” significa que
 3. Executar o emulador Android em Actions e rever os testes de WebView, SQLite e migração.
 4. Instalar e verificar em pelo menos um dispositivo Android real para avaliar toque, acessibilidade e persistência após encerrar/reabrir.
 5. Implementar a chave global completa das copas, torneios nacionais e internacionais, elenco em movimento, maior variedade de treino e demais requisitos restantes.
+
