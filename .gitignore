@@ -1,0 +1,10 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+.kotlin/
+*.iml
+node_modules/
+work-gradle-home/
+*.apk
+*.aab

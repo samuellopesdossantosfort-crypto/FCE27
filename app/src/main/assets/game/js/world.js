@@ -1,0 +1,18 @@
+import {rng,pick} from './rng.js';
+export const clubs=[
+ {name:'Aurora FC',city:'Porto Claro',country:'Brasil',strength:62,colors:'Verde e marinho'},
+ {name:'Atlético do Vale',city:'Santa Aurora',country:'Brasil',strength:58,colors:'Azul e branco'},
+ {name:'União Serrana',city:'Serra Alta',country:'Brasil',strength:54,colors:'Vinho e dourado'},
+ {name:'Estrela do Norte',city:'Nova Esperança',country:'Brasil',strength:51,colors:'Amarelo e preto'},
+ {name:'Ferroviário Central',city:'Campo Novo',country:'Brasil',strength:49,colors:'Vermelho e cinza'},
+ {name:'Real Costa Azul',city:'Mar de Dentro',country:'Brasil',strength:57,colors:'Ciano e branco'},
+ {name:'Desportivo Imperial',city:'Vila Imperial',country:'Brasil',strength:60,colors:'Roxo e branco'},
+ {name:'Grêmio das Palmeiras',city:'Jardim Sul',country:'Brasil',strength:53,colors:'Verde e ouro'}
+];
+export const competitions=['Liga Nacional','Copa das Estações','Taça Continental'];
+const first=['Caio','Davi','Enzo','Iago','Luan','Mateus','Nicolas','Rafael','Samuel','Theo','Vitor','Yuri','Bruno','Cauã','Diego','Felipe','Heitor','João','Leandro','Murilo'];
+const last=['Almeida','Barros','Costa','Duarte','Esteves','Ferreira','Gomes','Lima','Mendes','Nogueira','Oliveira','Pereira','Ramos','Silva','Teixeira','Vieira'];
+export function roster(clubName,seed){const r=rng(seed);const positions=['GOL','ZAG','LD','LE','VOL','MC','MEI','PD','PE','ATA'];return Array.from({length:18},(_,i)=>({id:`${clubName}-${i}`,name:`${pick(r,first)} ${pick(r,last)}`,age:18+Math.floor(r()*16),position:positions[i%positions.length],overall:48+Math.floor(r()*27),morale:55+Math.floor(r()*40),fitness:75+Math.floor(r()*26),status:i<11?'Titular':'Elenco'}))}
+export function makeFixtures(clubName,seed,startDate){const r=rng(seed+88);const teamNames=[clubName,...clubs.filter(c=>c.name!==clubName).map(c=>c.name)];let ring=[...teamNames];const league=[];for(let round=0;round<14;round++){const pairs=[];for(let i=0;i<4;i++)pairs.push([ring[i],ring[7-i]]);const own=pairs.find(p=>p.includes(clubName));const home=round<7?own[0]:own[1],away=round<7?own[1]:own[0];league.push({round:round+1,home,away,opponent:home===clubName?away:home});ring=[ring[0],ring[7],...ring.slice(1,7)]}const rows=[...league.map((m,i)=>({...m,id:`lg${i}`,competition:'Liga Nacional',cup:false})),...Array.from({length:2},(_,i)=>{const rival=pick(r,teamNames.filter(n=>n!==clubName));return{round:15+i,id:`cp${i}`,competition:i?'Copa das Estações':'Taça Continental',home:i===0?clubName:rival,away:i===0?rival:clubName,opponent:rival,cup:true}})];return rows.map((m,i)=>{const d=new Date(startDate);d.setDate(d.getDate()+((i+1)*6));return{...m,date:d.toISOString().slice(0,10),played:false,score:null}})}
+export function standingsFor(career){const rows=[career.club,...clubs.filter(c=>c.name!==career.club).map(c=>c.name)].map((name,i)=>({name,p:career.world?.table?.[name]?.p||0,w:career.world?.table?.[name]?.w||0,d:career.world?.table?.[name]?.d||0,l:career.world?.table?.[name]?.l||0,gf:career.world?.table?.[name]?.gf||0,ga:career.world?.table?.[name]?.ga||0,pts:career.world?.table?.[name]?.pts||0,base:clubs.find(c=>c.name===name)?.strength||50}));return rows.sort((a,b)=>b.pts-a.pts||((b.gf-b.ga)-(a.gf-a.ga))||b.base-a.base)}
+export function simulateOtherMatch(career,fixture){const r=rng(career.seed+fixture.round*303);const home=clubs.find(c=>c.name===fixture.home)?.strength||50,away=clubs.find(c=>c.name===fixture.away)?.strength||50;const hg=Math.floor(r()*2.5+Math.max(0,(home-away+5)/35)),ag=Math.floor(r()*2.3+Math.max(0,(away-home)/36));return{home:Math.min(6,hg),away:Math.min(6,ag)}}
