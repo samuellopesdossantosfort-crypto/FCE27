@@ -46,7 +46,7 @@ jobs:
           arch: arm64-v8a
           profile: pixel_2
           target: google_apis
-          emulator-options: -no-window -no-audio -no-boot-anim
+          emulator-options: -no-window -no-audio -no-boot-anim -accel off
           emulator-boot-timeout: 900
           script: ./gradlew connectedDebugAndroidTest --stacktrace
       - name: Publicar APK de depuração
@@ -67,6 +67,7 @@ jobs:
             app/build/test-results/**
             **/build/outputs/logs/**
           if-no-files-found: ignore
+
 
 
 
