@@ -1,68 +1,47 @@
-# Relatório de validação — FCE27 1.0.0
+# Relatório de validação — FCE27 1.1.0
 
-## Arquitetura
+Data da validação local: 26/11/2026.
 
-Aplicativo Android em Kotlin, WebView local via AndroidX WebKit e motores de simulação em módulos JavaScript. A ponte nativa limitada grava saves versionados em SQLite e preferências simples em SharedPreferences. Conteúdo e assets estão dentro do APK; não há dependência de internet no jogo.
+## Versões e arquitetura
 
-## Versões usadas
+- JDK 17.0.21; Gradle Wrapper 8.11.1; Android Gradle Plugin 8.9.2; Kotlin 2.1.10.
+- AndroidX WebKit 1.12.1; compile/target SDK 35; mínimo SDK 23.
+- Kotlin hospeda assets locais em WebViewAssetLoader. JavaScript é dividido por domínio. Saves são slots JSON no SQLite com transações; banco nativo schema 3 e migrações preservadoras v1→v2→v3.
+- Conteúdo original e fictício; a aplicação bloqueia rede, acesso a arquivos e janelas JavaScript.
 
-- JDK 17.0.21
-- Gradle Wrapper 8.11.1
-- Android Gradle Plugin 8.9.2
-- Kotlin 2.1.10
-- AndroidX WebKit 1.12.1
-- Compile/target SDK 35; mínimo SDK 23
+## Funcionalidades adicionadas nesta versão
 
-## Estrutura principal
+- 48 clubes em quatro divisões com doze clubes cada, calendários de ida/volta (22 rodadas) e resultados determinísticos de todas as divisões registrados por rodada.
+- Acesso/rebaixamento de dois clubes em cada série ao fechar a temporada.
+- Convocação elegível por mérito com três partidas internacionais jogáveis e intervalo entre chamadas.
+- Minijogo touch de finalização; a direção e potência escolhidas influenciam a probabilidade do chute.
+- Contratos fictícios de patrocínio com duração, parcela mensal e bônus; prontuário de lesão com gravidade, previsão, tratamento e custo; relações individuais com elenco/comissão e química coletiva.
+- Migração de banco de versão 1 preserva slots e indexa a listagem de carreiras.
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `app/src/main/java/br/com/fce27/MainActivity.kt` | Ciclo de vida, WebView e AndroidX WebViewAssetLoader |
-| `app/src/main/java/br/com/fce27/GameBridge.kt` | Validação da ponte e chamadas de persistência |
-| `app/src/main/assets/game/js/app.js` | Navegação, telas e coordenação de ações |
-| `app/src/main/assets/game/js/career.js` | Criação, validação, treino, recuperação e evolução |
-| `app/src/main/assets/game/js/match.js` | Partidas, decisões, súmula e resultados da rodada |
-| `app/src/main/assets/game/js/world.js` | Clubes fictícios, calendário e classificação |
-| `app/src/main/assets/game/js/market.js` | Sondagens, propostas, transferência e renovação |
-| `app/src/main/assets/game/js/storage.js` | Slots e backups JSON validados |
-| `app/src/main/assets/game/js/economy.js` | Salário, extrato e finanças básicas |
-| `app/src/main/assets/game/css/game.css` | Tema e layout responsivo |
-| `app/build.gradle.kts`, `settings.gradle.kts` | Build Android |
-| `gradle/wrapper/` | Wrapper Gradle 8.11.1 |
-| `scripts/tests/game.test.mjs` | Testes automatizados do domínio |
-| `.github/workflows/android.yml` | Testes e build APK no GitHub Actions |
-| `docs/` | Arquitetura, sistemas, banco e build |
+## Testes e compilação local
 
-## Sistemas incluídos
+- `npm test`: **20 testes passaram, 0 falhas**, incluindo motor, promoção, ligas, seleção, patrocínio, lesão, relações, migração de JSON e um teste de renderização/navegação que cria e recarrega um save.
+- `node --check`: módulos JS da aplicação passaram.
+- `./gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest`: **BUILD SUCCESSFUL**. O APK principal e o APK instrumentado foram empacotados. `testDebugUnitTest` é `NO-SOURCE`; os testes Android são instrumentados e não rodam nessa tarefa.
+- `aapt dump badging`: confirmou `br.com.fce27`, versão 1.1.0, versionCode 2, mínimo API 23 e target API 35.
+- Os testes Android instrumentados de WebView e migração SQLite foram compilados, mas não executados localmente. `adb devices` não conseguiu iniciar o servidor ADB neste ambiente, portanto não há emulador ou aparelho acessível.
 
-Criação e salvamento de várias carreiras; perfil e atributos; treino diário; fadiga e recuperação; agenda; 14 rodadas fictícias de liga e dois jogos de copa; partidas com decisões; súmula, estatísticas e classificação; elenco; ajustes táticos; propostas e transferência; contrato e empresário; notícias; objetivos; finanças simples; backup e restauração; preferências de acessibilidade.
+Comando local: `npm test` e `./gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest`.
 
-## Testes e compilação
+## Entregáveis locais
 
-- `npm test`: **9 testes aprovados, 0 falhas** (validação, criação, treino, recuperação, calendário, partida determinística, estatísticas, backup, proposta e transferência).
-- `node --check app/src/main/assets/game/js/app.js`: aprovado.
-- `./gradlew.bat testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL** com JDK 17 e Android SDK 35.
-- A tarefa `testDebugUnitTest` foi concluída como `NO-SOURCE`; não há testes Kotlin/Android nativos implementados.
-- `aapt dump badging`: confirmou `br.com.fce27`, versão `1.0.0`, `minSdk 23`, `targetSdk 35` e atividade inicial `br.com.fce27.MainActivity`.
-- O APK não foi instalado em aparelho ou emulador nesta sessão.
+- `FCE27-debug.apk`: APK debug v1.1.0, applicationId `br.com.fce27`.
+- `FCE27-Android-Project.zip`: contém fontes, wrapper, documentação, auditoria, testes e `.github/workflows/android.yml`, sem caches ou builds; conteúdo revalidado após esta atualização.
+- `.github/workflows/android.yml`: Node, instrumentação no emulador API 35, build Android e artefato APK.
 
-Comando de build no Windows: `./gradlew.bat testDebugUnitTest assembleDebug`.
+## Escopo que continua incompleto
 
-## APK e arquivos de entrega
+A auditoria seção por seção está em `docs/AUDITORIA_PROMPT.md`. Entre as pendências: chave global e eliminação real das copas para todos os clubes; transferências e calendário em movimento para o universo inteiro; torneios e seleções de vários países; minijogos de treino além da finalização; profundidade de lesões, contratos, atributos, relações, tática, notícias, áudio/animação, acessibilidade e equilíbrio. Não se declara que as 61 seções foram totalmente atendidas.
 
-- APK: `FCE27-debug.apk` — pacote `br.com.fce27`.
-- Projeto: `FCE27-Android-Project.zip` — inclui o wrapper, fontes, documentação, testes e `.github/workflows/android.yml`.
-- Workflow separado: `android.yml`.
-- O workflow publica o artefato `FCE27-debug-apk` quando executado no GitHub.
+## GitHub e validação hospedada
 
-## Sistemas parciais ou pendentes
+Repositório informado: https://github.com/samuellopesdossantosfort-crypto/FCE27. A API confirmou que o repositório está vazio e os metadados da conta mostram permissão de push. Contudo, operações de gravação pelo conector receberam HTTP 403 (`Resource not accessible by integration`); a lista de instalações GitHub está vazia. O Git local também não possui credencial para enviar. O primeiro commit foi criado localmente na branch `main`, preservando o histórico e sem force push, mas ainda não foi enviado. O workflow hospedado não executou.
 
-Esta versão entrega um núcleo jogável, mas ainda não implementa integralmente as 61 seções do prompt. Faltam: quatro níveis com doze clubes cada; simulação global completa de todas as competições; partidas internacionais e convocação jogável; minijogos touch; patrocínios ativos; lesões com tratamento detalhado; relacionamentos completos com elenco e comissão; migrações futuras testadas; testes de interface, banco SQLite e instalação em dispositivo. Esses pontos não estão declarados como concluídos.
+## Verificação em dispositivo
 
-## GitHub
-
-A conta GitHub conectada foi identificada como `samuellopesdossantosfort-crypto`, sem repositórios próprios listados. A busca encontrou um repositório `FCE27` de outra conta, sem permissão de gravação, e ele não foi alterado. Nesta sessão, o conector disponibiliza leitura e gravação em repositórios existentes, mas não a criação de repositório; a automação de navegador foi interrompida pelo controle de segurança por não conseguir confirmar a URL atual. Portanto, nenhum repositório foi criado, nenhum arquivo foi enviado e nenhum workflow hospedado foi executado.
-
-## Instalação e saves
-
-Instale `FCE27-debug.apk` no Android e permita a instalação por essa origem quando o sistema solicitar. Atualizar com o mesmo `applicationId` preserva os dados locais. Excluir ou limpar dados do aplicativo pode remover saves; exporte o backup JSON em **Mais → Configurações → Exportar backup** antes de reinstalar.
+Não foi possível instalar ou usar o APK em aparelho/emulador local. A execução de `connectedDebugAndroidTest` e a revisão real de toque, layout, acessibilidade e persistência ainda dependem de um runner de emulador no GitHub Actions e de um dispositivo Android.

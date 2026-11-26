@@ -5,14 +5,18 @@ Simulador original de carreira de futebol para Android, em português brasileiro
 ## O que já funciona
 
 - Criar e manter várias carreiras, com salvamento automático e manual em banco SQLite local.
+- Universo fictício com 48 clubes em quatro divisões de 12; cada liga tem 22 rodadas e resultados globais determinísticos.
+- Acesso e rebaixamento entre divisões ao fim da temporada.
 - Perfil do atleta, atributos por posição, condição, fadiga, moral, forma e evolução.
-- Treinamento diário com intensidade, ganhos graduais e retornos decrescentes.
-- Calendário de turno e returno, recuperação, salários e partidas marcadas.
-- Partidas com escalação estimada, decisões em campo, placar, eventos, nota e súmula.
-- Classificação com resultados da rodada, elenco, orientação tática e estatísticas.
+- Treinamento diário com intensidade e retornos decrescentes, prevenção e tratamento de lesões.
+- Calendário de ligas, copas fictícias e convocações por mérito com jogos internacionais controláveis.
+- Partidas com escolhas e minijogo touch de mira e potência para finalizações.
+- Classificações das quatro divisões, resultados da rodada, elenco, química, relações e tática.
 - Sondagens e propostas fictícias, transferência com atualização de clube, elenco e calendário, contrato e empresário.
+- Patrocínios com parcelas mensais e bônus por participação, gols, assistências e desempenho.
 - Notícias, objetivos, conquistas, finanças, torcida, histórico e saves.
 - Backup exportável em JSON, restauração validada em novo slot e exclusão individual com confirmação.
+- Migrações SQLite do schema 1 ao 3 preservam slots existentes; há teste instrumentado de migração.
 - Preferências e interface adaptável para celular.
 
 ## Requisitos para compilar
@@ -29,7 +33,7 @@ No Windows, abra PowerShell na pasta `FCE27`:
 
 ```powershell
 npm test
-./gradlew.bat testDebugUnitTest assembleDebug
+./gradlew.bat testDebugUnitTest assembleDebug assembleDebugAndroidTest
 ```
 
 No macOS/Linux:
@@ -37,14 +41,16 @@ No macOS/Linux:
 ```bash
 npm test
 chmod +x gradlew
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
 ```
+
+`npm test` cobre o motor e um teste de renderização/navegação com persistência em memória. A suíte Android instrumentada verifica a tela inicial da WebView e a migração SQLite. O workflow executa essa suíte em um emulador Android API 35.
 
 O APK de depuração ficará em `app/build/outputs/apk/debug/app-debug.apk`. Para instalar por cabo com Android Platform Tools: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
 ## GitHub Actions
 
-O workflow está em `.github/workflows/android.yml`. Ele roda nos envios para `main`, em pull requests para `main` e manualmente. Na aba **Actions**, abra a execução concluída e baixe `FCE27-debug-apk`.
+O workflow está em `.github/workflows/android.yml`. Ele roda nos envios para `main`, em pull requests para `main` e manualmente. Valida a interface e as migrações em emulador antes de compilar o APK. Na aba **Actions**, abra a execução concluída e baixe `FCE27-debug-apk`.
 
 ## Saves e backups
 
@@ -60,8 +66,8 @@ Veja `docs/ARCHITECTURE.md`, `docs/GAME_SYSTEMS.md`, `docs/DATABASE.md`, `docs/B
 
 ## Status de desenvolvimento
 
-O projeto contém um núcleo de carreira jogável e os sistemas listados acima. Ainda há escopo do prompt mestre que precisa de implementação adicional, como minijogos touch, lesões com tratamento detalhado, convocações com jogos internacionais, patrocínios ativos, 4 níveis completos de ligas e geração/transferências do restante do universo entre temporadas. O relatório de validação lista exatamente o que foi testado e o que depende da conexão GitHub ou de SDK local.
+O projeto contém um núcleo jogável expandido, mas ainda não atende integralmente às 61 seções. As ligas globais, promoções, convocações, minijogo de chute, patrocínios, tratamentos e relações básicas agora existem. As copas simulam grupos de todos os participantes, mas ainda não têm eliminatórias persistidas; a seleção é limitada a amistosos fictícios; e a profundidade de treino, lesões, relações, animações, áudio e narrativas continua abaixo da especificação. Consulte `docs/AUDITORIA_PROMPT.md` e `RELATORIO_VALIDACAO.md`.
 
 ## Publicação no GitHub
 
-O repositório ainda não foi criado nem enviado. A sessão conectou a conta GitHub, mas a ferramenta disponível não oferece a criação de um repositório novo; a navegação automatizada foi interrompida por não conseguir confirmar a URL aberta. O workflow já está preparado e incluído no ZIP; sua execução hospedada ainda não foi validada.
+Repositório: [samuellopesdossantosfort-crypto/FCE27](https://github.com/samuellopesdossantosfort-crypto/FCE27). O workflow está preparado para o primeiro envio. A integração desta sessão ainda precisa de autorização de escrita; até o envio, não há execução hospedada confirmada.

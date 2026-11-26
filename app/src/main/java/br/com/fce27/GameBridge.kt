@@ -35,19 +35,28 @@ class GameBridge(context: Context) {
     @JavascriptInterface fun version(): Int = 1
 }
 
-private class CareerDatabase(context: Context) : SQLiteOpenHelper(context, "fce27-careers.db", null, 1) {
+internal class CareerDatabase(context: Context) : SQLiteOpenHelper(context, "fce27-careers.db", null, 3) {
     private val prefs = context.getSharedPreferences("fce27-preferences", Context.MODE_PRIVATE)
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE careers (id TEXT PRIMARY KEY NOT NULL, label TEXT NOT NULL, club TEXT NOT NULL, updated INTEGER NOT NULL, payload TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE careers (id TEXT PRIMARY KEY NOT NULL, label TEXT NOT NULL, club TEXT NOT NULL, updated INTEGER NOT NULL, payload TEXT NOT NULL, schema_version INTEGER NOT NULL DEFAULT 3)")
+        db.execSQL("CREATE INDEX idx_careers_updated ON careers(updated DESC)")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 1) onCreate(db)
+        var version = oldVersion
+        if (version < 2) {
+            db.execSQL("ALTER TABLE careers ADD COLUMN schema_version INTEGER NOT NULL DEFAULT 1")
+            version = 2
+        }
+        if (version < 3) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_careers_updated ON careers(updated DESC)")
+            db.execSQL("UPDATE careers SET schema_version = 3")
+        }
     }
     fun save(id: String, label: String, club: String, payload: String): Boolean {
         val db = writableDatabase
         db.beginTransaction()
         return try {
-            db.execSQL("INSERT OR REPLACE INTO careers(id,label,club,updated,payload) VALUES(?,?,?,?,?)", arrayOf(id,label,club,System.currentTimeMillis(),payload))
+            db.execSQL("INSERT OR REPLACE INTO careers(id,label,club,updated,payload,schema_version) VALUES(?,?,?,?,?,3)", arrayOf<Any>(id,label,club,System.currentTimeMillis(),payload))
             db.setTransactionSuccessful(); true
         } catch (_: Exception) { false } finally { db.endTransaction() }
     }

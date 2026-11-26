@@ -6,5 +6,6 @@ local.properties
 *.iml
 node_modules/
 work-gradle-home/
+android-user-home/
 *.apk
 *.aab
