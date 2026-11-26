@@ -12,7 +12,7 @@ Data da validação local: 26/11/2026.
 ## Funcionalidades adicionadas nesta versão
 
 - 48 clubes em quatro divisões com doze clubes cada, calendários de ida/volta (22 rodadas) e resultados determinísticos de todas as divisões registrados por rodada.
-- Acesso/rebaixamento de dois clubes em cada série ao fechar a temporada.
+- Fase de grupos da copa nacional simulada globalmente para 48 clubes (12 grupos de quatro) e fase de grupos continental para 16 clubes (quatro grupos), com tabelas por rodada. As chaves eliminatórias ainda não estão implementadas.`r`n- Acesso/rebaixamento de dois clubes em cada série ao fechar a temporada.
 - Convocação elegível por mérito com três partidas internacionais jogáveis e intervalo entre chamadas.
 - Minijogo touch de finalização; a direção e potência escolhidas influenciam a probabilidade do chute.
 - Contratos fictícios de patrocínio com duração, parcela mensal e bônus; prontuário de lesão com gravidade, previsão, tratamento e custo; relações individuais com elenco/comissão e química coletiva.
@@ -45,3 +45,4 @@ Repositório informado: https://github.com/samuellopesdossantosfort-crypto/FCE27
 ## Verificação em dispositivo
 
 Não foi possível instalar ou usar o APK em aparelho/emulador local. A execução de `connectedDebugAndroidTest` e a revisão real de toque, layout, acessibilidade e persistência ainda dependem de um runner de emulador no GitHub Actions e de um dispositivo Android.
+
