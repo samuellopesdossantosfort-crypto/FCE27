@@ -35,19 +35,23 @@ jobs:
         run: npm test
       - name: Permitir a execução do Gradle Wrapper
         run: chmod +x ./gradlew
+      - name: Testes e compilação Android
+        run: ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest --stacktrace
       - name: Testar interface WebView e migração SQLite no emulador
         uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           arch: arm64-v8a
           profile: pixel_2
           target: google_apis
           emulator-options: -no-window -no-audio -no-boot-anim
+          emulator-boot-timeout: 900
           script: ./gradlew connectedDebugAndroidTest --stacktrace
-      - name: Testes e compilação Android
-        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
       - name: Publicar APK de depuração
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: FCE27-debug-apk
           path: app/build/outputs/apk/debug/*.apk
