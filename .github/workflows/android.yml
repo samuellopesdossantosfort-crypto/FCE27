@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    runs-on: macos-latest
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v4
@@ -62,3 +63,7 @@ jobs:
             app/build/test-results/**
             **/build/outputs/logs/**
           if-no-files-found: ignore
+
+
+
+
